@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>會員入口網站設計規格書與資安成熟度評比報告</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --code-bg: #1e293b;
+      --code-text: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.9rem;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--primary); }
+
+    /* Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 36px 32px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.85rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0 0 18px;
+      color: #cbd5e1;
+      max-width: 780px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+    .meta-chip {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: #f8fafc;
+    }
+
+    /* Section */
+    section {
+      margin-bottom: 36px;
+    }
+    .section-title {
+      font-size: 1.35rem;
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-num {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 6px;
+    }
+
+    /* Cards & Grids */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+    .kpi-score {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 6px 0;
+    }
+    .progress {
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+    .progress-bar { height: 100%; border-radius: 999px; }
+    .bg-danger { background: var(--danger); }
+    .bg-warning { background: var(--warning); }
+    .bg-primary { background: var(--primary); }
+    .bg-success { background: var(--success); }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Architecture Diagram */
+    .arch-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .arch-node {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      background: var(--surface-alt);
+      min-width: 140px;
+      text-align: center;
+    }
+    .arch-stack {
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--primary-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 320px;
+      flex: 1;
+      max-width: 520px;
+    }
+    .arch-layer {
+      background: var(--surface);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .arch-layer strong { display: block; color: var(--primary); margin-bottom: 4px; }
+    .arch-layer small { color: var(--text-muted); display: block; }
+    .arch-arrow {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Steps */
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--surface-alt);
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Code */
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 12px 0 0;
+    }
+    code {
+      font-family: Consolas, "Cascadia Code", "Fira Code", monospace;
+    }
+    .inline-code {
+      background: var(--surface-alt);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.86em;
+      color: #be185d;
+    }
+
+    /* Callout */
+    .callout {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      padding: 14px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 14px;
+      font-size: 0.92rem;
+    }
+    .callout-danger {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .checklist-item:hover { background: #e2e8f0; }
+    .checklist-item input[type="checkbox"] {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .checklist-item.checked span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      .topbar { display: none; }
+      body { background: #fff; }
+      .card, .table-wrap, .arch-diagram { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>會員入口網站設計規格與資安評比</span>
+        <span class="brand-badge">v3.0 實作強化版</span>
+      </div>
+      <div class="nav-links">
+        <a href="#summary">評比總覽</a>
+        <a href="#audit">現況檢視</a>
+        <a href="#plan">開發計畫</a>
+        <a href="#architecture">系統架構</a>
+        <a href="#workflows">核心流程</a>
+        <a href="#recommendations">設定與建議</a>
+        <a href="#database">資料庫設計</a>
+        <a href="#implementation">前後端範本</a>
+        <a href="#checklist">驗收清單</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <h1>會員入口網站設計規格書 &amp; 資安成熟度評比報告</h1>
+      <p>整合原始《會員入口網站設計》文件與針對測試站台 <code style="color:#93c5fd;">http://tenghy.tryasp.net/Views/Login</code> 的被動式檢視結果，提供完整的架構強化規格、雙向驗證流程與可落地的資安改善方案。</p>
+      <div class="meta-row">
+        <span class="meta-chip">檢視日期：2026-12-29</span>
+        <span class="meta-chip">檢視方式：被動式 UI / DOM / HTTP 標頭檢視</span>
+        <span class="meta-chip">現況技術棧：ASP.NET WebForms (.NET 4.0.30319)</span>
+      </div>
+    </header>
+
+    <!-- 1. 評比總覽 -->
+    <section id="summary">
+      <h2 class="section-title"><span class="section-num">01</span> 資安與技術成熟度評比總覽</h2>
+      <div class="grid-4">
+        <div class="card">
+          <span class="badge badge-primary">架構規劃</span>
+          <div class="kpi-score">3.0 / 5.0</div>
+          <div class="progress"><div class="progress-bar bg-primary" style="width:60%"></div></div>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">具備三層式分層概念與 PBKDF2 規劃，但文件缺少登入防護、Session 與威脅模型。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-danger">傳輸安全</span>
+          <div class="kpi-score">1.0 / 5.0</div>
+          <div class="progress"><div class="progress-bar bg-danger" style="width:20%"></div></div>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">全程使用明文 HTTP 傳輸表單與帳密，未強制導向 HTTPS 且暴露伺服器版本標頭。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-warning">應用與認證安全</span>
+          <div class="kpi-score">2.0 / 5.0</div>
+          <div class="progress"><div class="progress-bar bg-warning" style="width:40%"></div></div>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">有圖形驗證碼與長度限制，但缺 HTML5 驗證、autocomplete 與忘記密碼功能。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-warning">技術棧成熟度</span>
+          <div class="kpi-score">2.0 / 5.0</div>
+          <div class="progress"><div class="progress-bar bg-warning" style="width:40%"></div></div>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">使用傳統 WebForms、Bootstrap 3 與未壓縮 jQuery 3.4.1，CDN 缺少 SRI 驗證。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 現況檢視 -->
+    <section id="audit">
+      <h2 class="section-title"><span class="section-num">02</span> 實際站台被動式檢視結果</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%">檢查項目</th>
+              <th style="width:36%">實測觀察現況</th>
+              <th style="width:14%">風險/狀態</th>
+              <th style="width:32%">影響與說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>傳輸加密協定</strong></td>
+              <td>頁面與 <span class="inline-code">POST ./Login</span> 均為純 <span class="inline-code">http://</span>，無自動導向 HTTPS。</td>
+              <td><span class="badge badge-danger">高風險</span></td>
+              <td>帳號、密碼與 ViewState/Cookie 在網路傳輸中易遭中間人攻擊竊聽。</td>
+            </tr>
+            <tr>
+              <td><strong>技術框架與路由</strong></td>
+              <td>路徑為 <span class="inline-code">/Views/Login</span>，實際為 ASP.NET WebForms（含 <span class="inline-code">__VIEWSTATE</span>、<span class="inline-code">.aspx</span>）。</td>
+              <td><span class="badge badge-warning">舊世代架構</span></td>
+              <td>WebForms 已停止新功能演進，ViewState 較肥大且不易與現代前後端分離架構整合。</td>
+            </tr>
+            <tr>
+              <td><strong>伺服器標頭揭露</strong></td>
+              <td>回傳 <span class="inline-code">x-aspnet-version: 4.0.30319</span> 與 <span class="inline-code">x-powered-by: ASP.NET</span>。</td>
+              <td><span class="badge badge-warning">中低風險</span></td>
+              <td>暴露後端環境與版本，降低攻擊者情蒐成本。</td>
+            </tr>
+            <tr>
+              <td><strong>圖形驗證碼</strong></td>
+              <td><span class="inline-code">ValidateCode.aspx</span> 5 碼驗證碼，設 <span class="inline-code">no-cache, no-store</span> 與 <span class="inline-code">autocomplete="off"</span>。</td>
+              <td><span class="badge badge-success">已實作</span></td>
+              <td>有效防範簡易腳本攻擊，建議後端仍需搭配登入失敗次數鎖定。</td>
+            </tr>
+            <tr>
+              <td><strong>前端表單與套件</strong></td>
+              <td>設 <span class="inline-code">maxlength</span>（50/100/5），但缺 <span class="inline-code">required</span>/<span class="inline-code">autocomplete</span>；用 Bootstrap 3、未壓縮 jQuery 3.4.1、Font Awesome 4.7.0 CDN 無 SRI。</td>
+              <td><span class="badge badge-warning">待補強</span></td>
+              <td>jQuery 3.4.1 存在歷史 XSS 風險；CDN 缺 <span class="inline-code">integrity</span> 易受供應鏈竄改影響。</td>
+            </tr>
+            <tr>
+              <td><strong>功能完整度</strong></td>
+              <td><span class="inline-code">ForgotPassword.aspx</span> 旁顯示紅字 <span class="inline-code">(無法使用，需要郵件伺服器)</span>。</td>
+              <td><span class="badge badge-warning">未完成</span></td>
+              <td>使用者無法自助重設密碼，影響正式上線完整度。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. 強化版開發計畫 -->
+    <section id="plan">
+      <h2 class="section-title"><span class="section-num">03</span> 強化版開發計畫（涵蓋資安與驗收標準）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:8%">階段</th>
+              <th style="width:24%">原始計畫項目</th>
+              <th style="width:68%">強化後執行細項與驗收標準</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>01</strong></td>
+              <td>需求分析、功能規劃</td>
+              <td>定義會員註冊、登入、登出、密碼重設（SMTP/OTP）與個人資料維護；建立帳號規範（長度、密碼複雜度）與錯誤訊息原則（防帳號枚舉）。</td>
+            </tr>
+            <tr>
+              <td><strong>02</strong></td>
+              <td>系統架構、資料庫設計</td>
+              <td>確立三層式架構與安全邊界；資料表設計須包含獨立 <span class="inline-code">PasswordSalt</span>、<span class="inline-code">PasswordHash</span>、<span class="inline-code">FailedLoginCount</span>、<span class="inline-code">LockoutEnd</span> 等欄位。</td>
+            </tr>
+            <tr>
+              <td><strong>03</strong></td>
+              <td>會員註冊、登入開發</td>
+              <td>實作前後端雙重驗證、HTML5 語意化屬性（<span class="inline-code">required</span>、<span class="inline-code">autocomplete</span>）、參數化查詢（防 SQLi）與統一回應格式。</td>
+            </tr>
+            <tr>
+              <td><strong>04</strong></td>
+              <td>安全性及權限認證</td>
+              <td>強制全站 HTTPS、設定安全 HTTP 標頭與 Cookie（<span class="inline-code">HttpOnly</span>/<span class="inline-code">Secure</span>/<span class="inline-code">SameSite</span>）、啟用 CSRF 防護、PBKDF2 高強度雜湊與登入速率限制。</td>
+            </tr>
+            <tr>
+              <td><strong>05</strong></td>
+              <td>系統測試、問題修正</td>
+              <td>除了功能測試外，納入 OWASP Top 10 基礎檢核（SQLi、XSS、CSRF、暴力破解鎖定、敏感標頭檢查）與跨瀏覽器響應式測試。</td>
+            </tr>
+            <tr>
+              <td><strong>06</strong></td>
+              <td>部署與維運</td>
+              <td>設定正式環境 SSL 憑證與 HTTP→HTTPS 重導向、關閉偵錯模式（<span class="inline-code">customErrors</span> / <span class="inline-code">debug="false"</span>）、串接 SMTP 郵件服務與異常登入日誌監控。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 系統架構設計 -->
+    <section id="architecture">
+      <h2 class="section-title"><span class="section-num">04</span> 強化版系統架構設計（含安全邊界）</h2>
+      <div class="arch-diagram">
+        <div class="arch-node">
+          <strong>Client / Browser</strong>
+          <div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">
+            HTTPS (TLS 1.2/1.3)<br/>
+            HTML5 驗證 + SRI<br/>
+            HttpOnly / Secure Cookie
+          </div>
+        </div>
+        <div class="arch-arrow">⇄</div>
+        <div class="arch-stack">
+          <div class="arch-layer">
+            <strong>Presentation Layer（表現層）</strong>
+            <small>頁面呈現、輸入格式初檢、CSRF Token / ViewStateUserKey 驗證、輸出編碼（防 XSS）、安全 HTTP 標頭設定。</small>
+          </div>
+          <div class="arch-layer">
+            <strong>Business Logic Layer（商業邏輯層）</strong>
+            <small>資料二次驗證、帳號重複與鎖定檢查（Rate Limiting）、PBKDF2-HMAC-SHA256 雜湊與常數時間比對、Session 生命週期管理。</small>
+          </div>
+          <div class="arch-layer">
+            <strong>Data Access Layer（資料存取層）</strong>
+            <small>嚴格使用 Parameterized Query（參數化查詢）或 ORM（如 EF / Dapper），禁止字串拼接 SQL，落實最小權限連線帳號。</small>
+          </div>
+        </div>
+        <div class="arch-arrow">⇄</div>
+        <div class="arch-node">
+          <strong>Database</strong>
+          <div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">
+            儲存 Salt + Hash<br/>
+            稽核日誌 (Audit Log)<br/>
+            禁止明文密碼
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 核心執行流程 -->
+    <section id="workflows">
+      <h2 class="section-title"><span class="section-num">05</span> 核心執行方案（註冊、登入與忘記密碼）</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>A. 會員註冊流程（強化原文件 8 步驟）</h3>
+          <ol class="step-list">
+            <li class="step-item"><span class="step-num">1</span><div>使用者透過 <strong>HTTPS</strong> 進入註冊頁面，表單包含 Anti-CSRF 驗證機制。</div></li>
+            <li class="step-item"><span class="step-num">2</span><div>輸入姓名、生日、Email、帳號與密碼（密碼欄位設定最小長度與複雜度提示）。</div></li>
+            <li class="step-item"><span class="step-num">3</span><div>前端執行格式驗證（HTML5 <span class="inline-code">required</span> / <span class="inline-code">type="email"</span> / 長度限制）。</div></li>
+            <li class="step-item"><span class="step-num">4</span><div>後端 BLL 再次驗證所有欄位格式、型別與密碼強度，並驗證圖形驗證碼。</div></li>
+            <li class="step-item"><span class="step-num">5</span><div>透過 DAL 參數化查詢檢查帳號與 Email 是否重複。</div></li>
+            <li class="step-item"><span class="step-num">6</span><div>為每位使用者產生獨立隨機 <strong>128-bit Salt</strong>，使用 <strong>PBKDF2 (HMAC-SHA256, ≥100,000 次迭代)</strong> 進行密碼雜湊。</div></li>
+            <li class="step-item"><span class="step-num">7</span><div>將會員資料、Salt 與 Hash 寫入資料庫（必要時標記為「未驗證」並寄發 Email 驗證信）。</div></li>
+            <li class="step-item"><span class="step-num">8</span><div>顯示註冊成功訊息，並導向登入頁（不自動洩漏重複帳號細節）。</div></li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>B. 會員登入與密碼重設流程（補齊原文件缺口）</h3>
+          <ol class="step-list">
+            <li class="step-item"><span class="step-num">1</span><div>使用者透過 <strong>HTTPS</strong> 輸入帳號、密碼與圖形驗證碼（一次性驗證，比對後立即失效）。</div></li>
+            <li class="step-item"><span class="step-num">2</span><div>後端檢查該帳號或 IP 是否觸發連續失敗鎖定（如 5 次失敗鎖定 15 分鐘）。</div></li>
+            <li class="step-item"><span class="step-num">3</span><div>讀取資料庫儲存的 Salt 與 Hash，使用相同 PBKDF2 參數計算後以<strong>常數時間比對</strong>。</div></li>
+            <li class="step-item"><span class="step-num">4</span><div>無論帳號不存在或密碼錯誤，皆回傳統一訊息（如「帳號或密碼錯誤」）防止帳號枚舉。</div></li>
+            <li class="step-item"><span class="step-num">5</span><div>驗證成功後重新產生 Session ID（防 Session Fixation），簽發具 <span class="inline-code">HttpOnly</span> / <span class="inline-code">Secure</span> / <span class="inline-code">SameSite=Lax</span> 的驗證 Cookie。</div></li>
+            <li class="step-item"><span class="step-num">6</span><div><strong>忘記密碼流程</strong>：串接 SMTP 寄送含加密隨機 Token 的一次性重設連結（效期 15 分鐘），使用者點擊後重新設定 PBKDF2 雜湊密碼並使舊 Session 失效。</div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 具體改善建議與設定範例 -->
+    <section id="recommendations">
+      <h2 class="section-title"><span class="section-num">06</span> 具體改善建議與設定範例</h2>
+
+      <div class="card" style="margin-bottom:20px;">
+        <h3><span class="badge badge-danger">P0 立即處理</span> <span class="inline-code">web.config</span> 強化範例（HTTPS、移除版本標頭、Cookie 與錯誤頁）</h3>
+        <p style="margin:0;color:var(--text-muted);font-size:0.92rem;">在不更動現有 ASP.NET WebForms 架構的前提下，可先透過 <span class="inline-code">web.config</span> 立即消除明文傳輸與伺服器資訊洩漏風險：</p>
+<pre><code>&lt;configuration&gt;
+  &lt;system.web&gt;
+    &lt;!-- 關閉偵錯模式並隱藏詳細系統錯誤 --&gt;
+    &lt;compilation debug="false" targetFramework="4.8" /&gt;
+    &lt;customErrors mode="RemoteOnly" defaultRedirect="~/Error.aspx" /&gt;
+    &lt;!-- 隱藏 X-AspNet-Version 標頭，並強制 Cookie 安全屬性 --&gt;
+    &lt;httpRuntime enableVersionHeader="false" /&gt;
+    &lt;httpCookies httpOnlyCookies="true" requireSSL="true" sameSite="Lax" /&gt;
+    &lt;authentication mode="Forms"&gt;
+      &lt;forms loginUrl="~/Views/Login" requireSSL="true" slidingExpiration="true" timeout="30" /&gt;
+    &lt;/authentication&gt;
+  &lt;/system.web&gt;
+
+  &lt;system.webServer&gt;
+    &lt;httpProtocol&gt;
+      &lt;customHeaders&gt;
+        &lt;remove name="X-Powered-By" /&gt;
+        &lt;add name="Strict-Transport-Security" value="max-age=31536000; includeSubDomains" /&gt;
+        &lt;add name="X-Content-Type-Options" value="nosniff" /&gt;
+        &lt;add name="X-Frame-Options" value="DENY" /&gt;
+        &lt;add name="Referrer-Policy" value="strict-origin-when-cross-origin" /&gt;
+      &lt;/customHeaders&gt;
+    &lt;/httpProtocol&gt;
+  &lt;/system.webServer&gt;
+&lt;/configuration&gt;</code></pre>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="badge badge-warning">P1 短期補強</span> WebForms 防 CSRF 與前端屬性</h3>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">於 MasterPage 或基底 Page 綁定 <span class="inline-code">ViewStateUserKey</span>，並為登入欄位補上 <span class="inline-code">required</span> 與 <span class="inline-code">autocomplete</span>：</p>
+<pre><code>// Page_Init 綁定 ViewStateUserKey 防禦 CSRF
+protected override void OnInit(EventArgs e)
+{
+    base.OnInit(e);
+    if (User.Identity.IsAuthenticated)
+        ViewStateUserKey = User.Identity.Name;
+    else
+        ViewStateUserKey = Session.SessionID;
+}</code></pre>
+          <div class="callout">
+            前端建議將 <span class="inline-code">jquery-3.4.1.js</span> 升級為最新壓縮版（如 <span class="inline-code">3.7.1.min.js</span>），並為所有外部 CDN <span class="inline-code">&lt;link&gt;</span> / <span class="inline-code">&lt;script&gt;</span> 加上 <span class="inline-code">integrity="sha384-..." crossorigin="anonymous"</span>。
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span class="badge badge-primary">P2 中長期演進</span> 技術棧現代化對照</h3>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">若系統預計長期對外營運，建議規劃遷移至現代架構：</p>
+          <table style="margin-top:10px;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+            <thead>
+              <tr><th>項目</th><th>目前現況</th><th>建議目標技術</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>後端框架</td><td>ASP.NET WebForms (.NET 4.x)</td><td><strong>ASP.NET Core (.NET 8 LTS)</strong> MVC / Razor Pages</td></tr>
+              <tr><td>認證模組</td><td>自建表單 + Session</td><td><strong>ASP.NET Core Identity</strong>（內建 PBKDF2、Lockout、2FA）</td></tr>
+              <tr><td>資料存取</td><td>傳統 ADO.NET</td><td><strong>Entity Framework Core</strong> 或 <strong>Dapper</strong>（參數化）</td></tr>
+              <tr><td>前端框架</td><td>Bootstrap 3 + jQuery 3.4.1</td><td><strong>Bootstrap 5</strong>（免 jQuery）或現代 SPA</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 資料庫設計規格 -->
+    <section id="database">
+      <h2 class="section-title"><span class="section-num">07</span> 資料庫設計規格（SQL Server Schema）</h2>
+      <div class="card">
+        <p style="margin-top:0;color:var(--text-muted);font-size:0.92rem;">對應開發計畫第 2 階段「資料庫設計」，補齊帳號鎖定、PBKDF2 獨立鹽值（Salt）、一次性密碼重設權杖與登入稽核紀錄：</p>
+<pre><code>-- 1. 會員主表（儲存獨立 Salt 與 PBKDF2 Hash，並支援失敗鎖定）
+CREATE TABLE dbo.Members (
+    MemberId         INT IDENTITY(1,1) PRIMARY KEY,
+    Account          NVARCHAR(50)  NOT NULL UNIQUE,
+    Email            NVARCHAR(254) NOT NULL UNIQUE,
+    FullName         NVARCHAR(100) NOT NULL,
+    BirthDate        DATE          NOT NULL,
+    PasswordHash     VARBINARY(32) NOT NULL, -- SHA-256 輸出 32 bytes
+    PasswordSalt     VARBINARY(16) NOT NULL, -- 128-bit 隨機 Salt
+    HashIterations   INT           NOT NULL DEFAULT 100000,
+    FailedLoginCount INT           NOT NULL DEFAULT 0,
+    LockoutEndUtc    DATETIME2     NULL,
+    IsEmailVerified  BIT           NOT NULL DEFAULT 0,
+    CreatedAtUtc     DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedAtUtc     DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
+);
+
+-- 2. 忘記密碼重設 Token 表（僅存 Token 雜湊，效期 15 分鐘且單次使用）
+CREATE TABLE dbo.PasswordResetTokens (
+    TokenId          BIGINT IDENTITY(1,1) PRIMARY KEY,
+    MemberId         INT           NOT NULL REFERENCES dbo.Members(MemberId) ON DELETE CASCADE,
+    TokenHash        VARBINARY(32) NOT NULL, -- 儲存 SHA-256(token)，不存明文
+    ExpiresAtUtc     DATETIME2     NOT NULL,
+    UsedAtUtc        DATETIME2     NULL,
+    CreatedAtUtc     DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
+);
+CREATE INDEX IX_PasswordResetTokens_MemberId ON dbo.PasswordResetTokens(MemberId, ExpiresAtUtc);
+
+-- 3. 登入稽核紀錄表（追蹤異常登入與暴力破解行為）
+CREATE TABLE dbo.LoginAuditLogs (
+    LogId            BIGINT IDENTITY(1,1) PRIMARY KEY,
+    Account          NVARCHAR(50)  NOT NULL,
+    ClientIp         VARCHAR(45)   NOT NULL,
+    IsSuccess        BIT           NOT NULL,
+    FailureReason    NVARCHAR(100) NULL,
+    CreatedAtUtc     DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME()
+);
+CREATE INDEX IX_LoginAuditLogs_Account_Time ON dbo.LoginAuditLogs(Account, CreatedAtUtc DESC);</code></pre>
+      </div>
+    </section>
+
+    <!-- 8. 前後端安全程式實作範本 -->
+    <section id="implementation">
+      <h2 class="section-title"><span class="section-num">08</span> 前後端安全程式實作範本</h2>
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <h3>BLL：PBKDF2 密碼雜湊與常數時間比對（C#）</h3>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">使用 <span class="inline-code">Rfc2898DeriveBytes</span> 搭配 <span class="inline-code">SHA256</span> 與常數時間比對，防止時序攻擊（Timing Attack）：</p>
+<pre><code>using System;
+using System.Security.Cryptography;
+
+public static class PasswordHasher
+{
+    public const int SaltSize = 16;       // 128-bit
+    public const int KeySize = 32;        // 256-bit
+    public const int Iterations = 100000; // 建議 >= 100,000
+
+    public static (byte[] Hash, byte[] Salt) HashPassword(string password)
+    {
+        byte[] salt = new byte[SaltSize];
+        using (var rng = RandomNumberGenerator.Create())
+            rng.GetBytes(salt);
+
+        using (var pbkdf2 = new Rfc2898DeriveBytes(
+            password, salt, Iterations, HashAlgorithmName.SHA256))
+        {
+            return (pbkdf2.GetBytes(KeySize), salt);
+        }
+    }
+
+    public static bool Verify(string password, byte[] expectedHash, byte[] salt, int iterations)
+    {
+        using (var pbkdf2 = new Rfc2898DeriveBytes(
+            password, salt, iterations, HashAlgorithmName.SHA256))
+        {
+            byte[] actualHash = pbkdf2.GetBytes(KeySize);
+            return FixedTimeEquals(actualHash, expectedHash);
+        }
+    }
+
+    private static bool FixedTimeEquals(byte[] a, byte[] b)
+    {
+        if (a.Length != b.Length) return false;
+        int diff = 0;
+        for (int i = 0; i &lt; a.Length; i++) diff |= a[i] ^ b[i];
+        return diff == 0;
+    }
+}</code></pre>
+        </div>
+
+        <div class="card">
+          <h3>DAL：參數化查詢防 SQL Injection（C# ADO.NET）</h3>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">資料存取層嚴禁使用字串拼接，一律透過 <span class="inline-code">SqlParameter</span> 明確指定型別與長度：</p>
+<pre><code>using System.Data;
+using System.Data.SqlClient;
+
+public MemberRecord GetMemberForLogin(string account)
+{
+    const string sql = @"
+        SELECT MemberId, Account, PasswordHash, PasswordSalt,
+               HashIterations, FailedLoginCount, LockoutEndUtc
+        FROM dbo.Members
+        WHERE Account = @Account;";
+
+    using (var conn = new SqlConnection(_connectionString))
+    using (var cmd = new SqlCommand(sql, conn))
+    {
+        cmd.Parameters.Add("@Account", SqlDbType.NVarChar, 50).Value = account;
+        conn.Open();
+        using (var reader = cmd.ExecuteReader(CommandBehavior.SingleRow))
+        {
+            if (!reader.Read()) return null;
+            return MapMember(reader);
+        }
+    }
+}</code></pre>
+          <div class="callout callout-danger">
+            <strong>錯誤訊息原則</strong>：登入失敗時無論帳號不存在或密碼錯誤，前端統一顯示「帳號或密碼錯誤」，避免攻擊者列舉有效帳號。
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>PL：前端登入表單安全強化範本（HTML5 + SRI + 無 Inline JS）</h3>
+        <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">針對原站台缺少 <span class="inline-code">required</span>、<span class="inline-code">autocomplete</span>、SRI 驗證與使用 inline <span class="inline-code">onclick</span> 的修正範本：</p>
+<pre><code>&lt;!-- 外部 CDN 必須加上 integrity (SRI) 與 crossorigin --&gt;
+&lt;link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+      integrity="sha512-SfTiTlX6kk+qitfevl/7LibUOeJWlt9rbyDn92a1DqWOw9vWG2MFoays0sgObmWazO5BQPiFucnnEAjpAB+/Sw=="
+      crossorigin="anonymous" referrerpolicy="no-referrer" /&gt;
+
+&lt;!-- 登入表單欄位補齊 HTML5 語意與驗證屬性 --&gt;
+&lt;input type="text" id="txtAccount" name="txtAccount" class="form-control"
+       maxlength="50" required autocomplete="username" placeholder="請輸入會員帳號" /&gt;
+
+&lt;input type="password" id="txtPws" name="txtPws" class="form-control"
+       minlength="8" maxlength="100" required autocomplete="current-password" placeholder="請輸入登入密碼" /&gt;
+
+&lt;input type="text" id="txtCaptcha" name="txtCaptcha" class="form-control"
+       minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" required autocomplete="off" placeholder="輸入驗證碼" /&gt;
+
+&lt;!-- 移除 inline onclick，改用 addEventListener 以相容嚴格 CSP --&gt;
+&lt;script&gt;
+  document.getElementById('btnRefreshCaptcha')?.addEventListener('click', function () {
+    const img = document.getElementById('imgCaptcha');
+    if (img) img.src = 'ValidateCode.aspx?t=' + Date.now();
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- 9. 上線前資安驗收檢查表 -->
+    <section id="checklist">
+      <h2 class="section-title"><span class="section-num">09</span> 上線前資安驗收檢查表（Pre-Launch Checklist）</h2>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <span style="color:var(--text-muted);font-size:0.92rem;">部署至正式環境前，請逐項確認以下安全控制皆已通過驗證：</span>
+          <span id="checklistProgress" class="badge badge-primary">已完成 0 / 10 項</span>
+        </div>
+        <div class="grid-2" id="checklistGrid">
+          <label class="checklist-item"><input type="checkbox" /><span><strong>[P0]</strong> 全站強制啟用 HTTPS，HTTP 請求自動 301 導向 HTTPS。</span></label>
+          <label class="checklist-item"><input type="checkbox" /><span><strong>[P0]</strong> 回應標頭已移除 <span class="inline-code">X-Powered-By</span> 與 <span class="inline-code">X-AspNet-Version</span>。</span></label>
+          <label class="checklist-item"><input type="checkbox" /><span><strong>[P0]</strong> 驗證與 Session Cookie 皆已設定 <span class="inline-code">HttpOnly</span>、<span class="inline-code">Secure</span>、<span class="inline-code">SameSite</span>。</span></label>
+          <label class="checklist-item"><input type="checkbox" /><span><strong>[P0]</strong> <span class="inline-code">web.config</span> 已設定 <span class="inline-code">debug="false"</span> 與 <span class="inline-code">customErrors</span> 隱藏堆疊追蹤。</span></label>
+          <label class="checklist-item"><input type="checkbox" /><span><strong>[P1]</strong> 密碼採用 PBKDF2-HMAC-SHA256（獨立 128-bit Salt、≥100,000 次迭代）。</span></label>
+          <label class="checklist-item"><input type="checkbox" /><span><strong>[P1]</strong> DAL 所有資料庫存取皆使用參數化查詢或 ORM，無字串拼接 SQL。</span></label>
+          <label class="checklist-item"><input type="checkbox" /><span><strong>[P1]</strong> WebForms 已設定 <span class="inline-code">ViewStateUserKey</span> 防禦 CSRF，登入成功後重設 Session ID。</span></label>
+          <label class="checklist-item"><input type="checkbox" /><span><strong>[P1]</strong> 登入失敗超過門檻（如 5 次）觸發帳號暫時鎖定與稽核日誌寫入。</span></label>
+          <label class="checklist-item"><input type="checkbox" /><span><strong>[P1]</strong> 前端 jQuery 已升級為壓縮安全版，外部 CDN 均加上 <span class="inline-code">integrity</span> (SRI)。</span></label>
+          <label class="checklist-item"><input type="checkbox" /><span><strong>[P1]</strong> 已完成 SMTP 郵件伺服器整合，忘記密碼流程（限時單次 Token）可正常運作。</span></label>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      本報告由 Antigravity 依據提供之《會員入口網站設計》文件與被動式網頁檢視結果整理產生。
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const checkboxes = document.querySelectorAll('#checklistGrid input[type="checkbox"]');
+      const badge = document.getElementById('checklistProgress');
+      function update() {
+        let done = 0;
+        checkboxes.forEach(function (cb) {
+          if (cb.checked) {
+            done++;
+            cb.closest('.checklist-item')?.classList.add('checked');
+          } else {
+            cb.closest('.checklist-item')?.classList.remove('checked');
+          }
+        });
+        if (badge) badge.textContent = '已完成 ' + done + ' / ' + checkboxes.length + ' 項';
+      }
+      checkboxes.forEach(function (cb) { cb.addEventListener('change', update); });
+    })();
+  </script>
+
+</body>
+</html>
