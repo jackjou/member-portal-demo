@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>會員註冊 | 強化版會員入口網站</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="portal-nav">
+    <div class="brand">
+      <span>會員服務入口網站</span>
+      <span class="tag">安全強化重製版</span>
+    </div>
+    <div class="links">
+      <a href="login.html">會員登入</a>
+      <a href="register.html" class="active">立即註冊</a>
+      <a href="forgot-password.html">忘記密碼</a>
+      <a href="../portal-design-and-security-report.html">架構與資安報告 ↗</a>
+    </div>
+  </nav>
+
+  <main class="main-wrap">
+    <section class="auth-card wide" aria-labelledby="registerTitle">
+      <div class="auth-header">
+        <div class="auth-icon" aria-hidden="true">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="8.5" cy="7" r="4" />
+            <line x1="20" y1="8" x2="20" y2="14" />
+            <line x1="23" y1="11" x2="17" y2="11" />
+          </svg>
+        </div>
+        <h1 id="registerTitle">會員註冊</h1>
+        <p>依循三層式架構與 PBKDF2-HMAC-SHA256 密碼學規範建立帳號</p>
+      </div>
+
+      <div id="formAlert" class="alert" role="alert"></div>
+
+      <form id="registerForm" method="post" action="/Account/Register">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regName">真實姓名</label>
+            <input type="text" id="regName" name="FullName" maxlength="100"
+                   required autocomplete="name" placeholder="請輸入姓名" />
+          </div>
+          <div class="form-group">
+            <label for="regBirth">出生日期</label>
+            <input type="date" id="regBirth" name="BirthDate" required autocomplete="bday" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail">電子郵件（用於帳號驗證與密碼重設）</label>
+          <input type="email" id="regEmail" name="Email" maxlength="254"
+                 required autocomplete="email" placeholder="name@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label for="regAccount">會員帳號</label>
+          <input type="text" id="regAccount" name="Account" minlength="4" maxlength="50"
+                 pattern="[A-Za-z0-9_]{4,50}" required autocomplete="username"
+                 placeholder="4–50 碼英數字或底線" />
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">設定密碼</label>
+          <div class="input-wrap">
+            <input type="password" id="regPassword" name="Password" minlength="8" maxlength="100"
+                   required autocomplete="new-password" placeholder="至少 8 碼，建議含大小寫、數字與符號" />
+            <button type="button" class="toggle-pwd" data-target="regPassword">顯示</button>
+          </div>
+          <div class="strength-meter"><div id="strengthBar" class="strength-bar"></div></div>
+          <div id="strengthText" class="hint">密碼強度：尚未輸入</div>
+        </div>
+
+        <div class="form-group">
+          <label for="regConfirmPassword">確認密碼</label>
+          <div class="input-wrap">
+            <input type="password" id="regConfirmPassword" name="ConfirmPassword" minlength="8" maxlength="100"
+                   required autocomplete="new-password" placeholder="請再次輸入密碼" />
+            <button type="button" class="toggle-pwd" data-target="regConfirmPassword">顯示</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="txtCaptcha">圖形驗證碼</label>
+          <div class="captcha-row">
+            <input type="text" id="txtCaptcha" name="Captcha" minlength="5" maxlength="5"
+                   pattern="[A-Za-z0-9]{5}" required autocomplete="off" placeholder="5 碼驗證碼" />
+            <div class="captcha-box">
+              <canvas id="captchaCanvas" width="124" height="40" title="點擊重新產生驗證碼"></canvas>
+              <button type="button" id="btnRefreshCaptcha" class="btn-refresh">換一張</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">建立會員帳號</button>
+      </form>
+
+      <div class="auth-footer">
+        <span>已經有帳號了？<a href="login.html">返回登入</a></span>
+        <a href="forgot-password.html">忘記密碼？</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
